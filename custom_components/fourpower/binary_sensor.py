@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import FourPowerConfigEntry
-from .entity import FourPowerEntity, async_remove_stale, spa_has
+from .entity import FourPowerEntity, async_add_as_reported, async_remove_stale, spa_has
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -33,6 +33,12 @@ DESCRIPTIONS: tuple[FourPowerBinaryDescription, ...] = (
     ),
     FourPowerBinaryDescription(
         key="circulation", state_key="circulation", translation_key="circulation",
+        device_class=BinarySensorDeviceClass.RUNNING,
+    ),
+    # A filter cycle of the Balboa controller. Its circulation runs then, but the
+    # pump also runs for heating, so the two are separate.
+    FourPowerBinaryDescription(
+        key="filtration", state_key="filtration", translation_key="filtration",
         device_class=BinarySensorDeviceClass.RUNNING,
     ),
     FourPowerBinaryDescription(
@@ -65,19 +71,18 @@ async def async_setup_entry(
 ) -> None:
     """Create a binary sensor for each boolean the spa actually reports."""
     coordinator = entry.runtime_data
-    entities = [
+    entities = async_add_as_reported(entry, async_add_entities, lambda: [
         FourPowerBinarySensor(coordinator, device_id, description)
         for device_id, device in coordinator.data.items()
         for description in DESCRIPTIONS
         if description.state_key in (device.get("state") or {})
         and (description.control is None or spa_has(device, description.control, description.state_key))
-    ]
+    ])
     async_remove_stale(
         hass, entry, "binary_sensor",
         {d.key for d in DESCRIPTIONS if d.control},
         {e.unique_id for e in entities},
     )
-    async_add_entities(entities)
 
 
 class FourPowerBinarySensor(FourPowerEntity, BinarySensorEntity):
