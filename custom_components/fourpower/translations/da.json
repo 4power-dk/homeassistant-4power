@@ -61,7 +61,7 @@
         "name": "Opvarmning"
       },
       "circulation": {
-        "name": "Cirkulation"
+        "name": "Cirkulationspumpe"
       },
       "flow": {
         "name": "Vandgennemstrømning"
@@ -80,6 +80,9 @@
       },
       "filling": {
         "name": "Fylder"
+      },
+      "filtration": {
+        "name": "Filtrering"
       }
     },
     "sensor": {
@@ -97,6 +100,36 @@
       },
       "wifi_rssi": {
         "name": "Wi-Fi-signal"
+      },
+      "power": {
+        "name": "Effekt"
+      },
+      "heating_power": {
+        "name": "Opvarmning effekt"
+      },
+      "circulation_power": {
+        "name": "Cirkulation effekt"
+      },
+      "jets_power": {
+        "name": "Jets effekt"
+      },
+      "blower_power": {
+        "name": "Blæser effekt"
+      },
+      "energy": {
+        "name": "Forbrug"
+      },
+      "heating_energy": {
+        "name": "Opvarmning forbrug"
+      },
+      "circulation_energy": {
+        "name": "Cirkulation forbrug"
+      },
+      "jets_energy": {
+        "name": "Jets forbrug"
+      },
+      "blower_energy": {
+        "name": "Blæser forbrug"
       }
     },
     "button": {

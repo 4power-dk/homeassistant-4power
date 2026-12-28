@@ -61,7 +61,7 @@
         "name": "Heating"
       },
       "circulation": {
-        "name": "Circulation"
+        "name": "Circulation pump"
       },
       "flow": {
         "name": "Water flow"
@@ -80,6 +80,9 @@
       },
       "filling": {
         "name": "Filling"
+      },
+      "filtration": {
+        "name": "Filter cycle"
       }
     },
     "sensor": {
@@ -97,6 +100,36 @@
       },
       "wifi_rssi": {
         "name": "Wi-Fi signal"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "heating_power": {
+        "name": "Heating power"
+      },
+      "circulation_power": {
+        "name": "Circulation power"
+      },
+      "jets_power": {
+        "name": "Jets power"
+      },
+      "blower_power": {
+        "name": "Blower power"
+      },
+      "energy": {
+        "name": "Energy"
+      },
+      "heating_energy": {
+        "name": "Heating energy"
+      },
+      "circulation_energy": {
+        "name": "Circulation energy"
+      },
+      "jets_energy": {
+        "name": "Jets energy"
+      },
+      "blower_energy": {
+        "name": "Blower energy"
       }
     },
     "button": {

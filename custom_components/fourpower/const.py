@@ -34,3 +34,6 @@ POST_COMMAND_REFRESH = timedelta(seconds=3)
 # Spa temperature range the cloud clamps to (device-output.mjs TEMP_MIN/MAX).
 MIN_TEMP = 10.0
 MAX_TEMP = 40.0
+
+# The longest time one poll's power is counted for in the kWh sensors.
+MAX_ENERGY_GAP = timedelta(minutes=5)
