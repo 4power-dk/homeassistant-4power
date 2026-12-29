@@ -86,6 +86,9 @@
       },
       "problem": {
         "name": "Problem"
+      },
+      "cover": {
+        "name": "Cover"
       }
     },
     "sensor": {

@@ -23,6 +23,7 @@ ID, no secret, no API key.
 | Sensors | water temperature, controller setpoint (what the Balboa pack is actually set to), pH, sanitizer level (ORP), Wi-Fi signal |
 | Power and energy | what the spa draws now (W) and has used (kWh), ready for the Energy dashboard; on a SpaControl also split into heating, circulation, jets and blower |
 | Messages | on a SpaControl: **Problem** is on while the spa has a fault, **Message** says what it is |
+| Cover | shows a problem when the spa's cover is probably off |
 | Binary sensors | heating, circulation pump, filter cycle, water flow, water level, thermal switch, shutdowns |
 
 Entities follow what your spa actually has, so you will not get a Jet 2 switch
@@ -63,6 +64,11 @@ likely reason; check your subscription or contact 4Power.
   explain why the spa isn't heating; those don't turn `Problem` on. Use `Problem`
   for an alert, and its `codes` attribute to tell faults apart: the codes are the
   same in every language.
+- **Cover.** Nothing on the spa feels the cover. 4Power works it out from how
+  fast the water loses heat, which takes from about 40 minutes of heating to a few
+  hours. A long bath or a lot of cold water can look the same, and so can a heater
+  that doesn't heat. It has its own sensor and doesn't turn `Problem` on. A spa
+  with a heat pump doesn't have it.
 - **Rest mode** is the spa's own energy-saving state, exposed as the climate
   preset. `Ready` is normal operation.
 
