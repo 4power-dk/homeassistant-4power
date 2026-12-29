@@ -86,6 +86,11 @@ async def async_setup_entry(
                 for device_id, device in coordinator.data.items()
                 if "messages" in device
             ),
+            *(
+                FourPowerCover(coordinator, device_id)
+                for device_id, device in coordinator.data.items()
+                if "cover" in device
+            ),
         ]
 
     entities = async_add_as_reported(entry, async_add_entities, build)
@@ -134,3 +139,26 @@ class FourPowerProblem(FourPowerEntity, BinarySensorEntity):
     def extra_state_attributes(self) -> dict[str, list[str]]:
         # The codes stay the same in every language, so automations can use them.
         return {"codes": [m["code"] for m in self._messages or [] if m.get("severity") == "fault"]}
+
+
+class FourPowerCover(FourPowerEntity, BinarySensorEntity):
+    """On while the spa loses heat so fast that its cover is probably off.
+
+    The cloud works it out from the heating; nothing on the spa feels the cover.
+    """
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_translation_key = "cover"
+
+    def __init__(self, coordinator, device_id: str) -> None:
+        super().__init__(coordinator, device_id, "cover")
+
+    @property
+    def is_on(self) -> bool | None:
+        # Left out when the cloud couldn't read it: unknown, not "the cover is on".
+        cover = self._device.get("cover")
+        return bool(cover.get("off")) if cover else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str]:
+        return {"text": self._device["cover"].get("message")} if self.is_on else {}
