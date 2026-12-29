@@ -122,6 +122,11 @@ class FourPowerEntity(CoordinatorEntity[FourPowerCoordinator]):
         return self._device.get("state") or {}
 
     @property
+    def _messages(self) -> list[dict[str, Any]]:
+        """What is wrong with the spa, worst first, in the cloud's own words."""
+        return self._device.get("messages") or []
+
+    @property
     def available(self) -> bool:
         # A spa that dropped out of the payload entirely (unsubscribed, or
         # access removed) is unavailable, not merely offline. `online: false`

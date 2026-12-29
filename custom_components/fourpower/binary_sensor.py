@@ -71,13 +71,24 @@ async def async_setup_entry(
 ) -> None:
     """Create a binary sensor for each boolean the spa actually reports."""
     coordinator = entry.runtime_data
-    entities = async_add_as_reported(entry, async_add_entities, lambda: [
-        FourPowerBinarySensor(coordinator, device_id, description)
-        for device_id, device in coordinator.data.items()
-        for description in DESCRIPTIONS
-        if description.state_key in (device.get("state") or {})
-        and (description.control is None or spa_has(device, description.control, description.state_key))
-    ])
+
+    def build() -> list[BinarySensorEntity]:
+        return [
+            *(
+                FourPowerBinarySensor(coordinator, device_id, description)
+                for device_id, device in coordinator.data.items()
+                for description in DESCRIPTIONS
+                if description.state_key in (device.get("state") or {})
+                and (description.control is None or spa_has(device, description.control, description.state_key))
+            ),
+            *(
+                FourPowerProblem(coordinator, device_id)
+                for device_id, device in coordinator.data.items()
+                if "messages" in device
+            ),
+        ]
+
+    entities = async_add_as_reported(entry, async_add_entities, build)
     async_remove_stale(
         hass, entry, "binary_sensor",
         {d.key for d in DESCRIPTIONS if d.control},
@@ -98,3 +109,26 @@ class FourPowerBinarySensor(FourPowerEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         value = self._state.get(self.entity_description.state_key)
         return None if value is None else bool(value)
+
+
+class FourPowerProblem(FourPowerEntity, BinarySensorEntity):
+    """On while the spa has a fault someone must do something about.
+
+    A message that only explains itself, such as why the spa isn't heating, is
+    on the message sensor and doesn't count here.
+    """
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_translation_key = "problem"
+
+    def __init__(self, coordinator, device_id: str) -> None:
+        super().__init__(coordinator, device_id, "problem")
+
+    @property
+    def is_on(self) -> bool:
+        return any(m.get("severity") == "fault" for m in self._messages)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, list[str]]:
+        # The codes stay the same in every language, so automations can use them.
+        return {"codes": [m["code"] for m in self._messages if m.get("severity") == "fault"]}

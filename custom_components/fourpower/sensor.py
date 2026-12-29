@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from homeassistant.components.sensor import (
     RestoreSensor,
@@ -13,6 +14,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    MAX_LENGTH_STATE_STATE,
     UnitOfElectricPotential,
     UnitOfEnergy,
     UnitOfPower,
@@ -144,6 +146,8 @@ async def async_setup_entry(
     def build() -> list[SensorEntity]:
         entities: list[SensorEntity] = []
         for device_id, device in coordinator.data.items():
+            if "messages" in device:
+                entities.append(FourPowerMessage(coordinator, device_id))
             state = device.get("state") or {}
             has_blower = (device.get("controls") or {}).get("blower")
             plain = (*DESCRIPTIONS, *POWER, METERED_ENERGY)
@@ -193,6 +197,32 @@ class FourPowerSensor(FourPowerEntity, SensorEntity):
         if self.entity_description.precision is not None:
             return round(float(value), self.entity_description.precision)
         return float(value)
+
+
+class FourPowerMessage(FourPowerEntity, SensorEntity):
+    """What the spa's controller says is wrong, the worst first."""
+
+    _attr_translation_key = "message"
+    _attr_icon = "mdi:message-alert-outline"
+    # Long texts that repeat what the state says; not worth a place in the history.
+    _unrecorded_attributes = frozenset({"text", "messages"})
+
+    def __init__(self, coordinator, device_id: str) -> None:
+        super().__init__(coordinator, device_id, "message")
+
+    @property
+    def native_value(self) -> str:
+        if not self._messages:
+            return "OK"
+        return str(self._messages[0]["title"])[:MAX_LENGTH_STATE_STATE]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        first = self._messages[0] if self._messages else {}
+        return {
+            **{key: first.get(key) for key in ("code", "severity", "text", "since")},
+            "messages": self._messages,
+        }
 
 
 class FourPowerCountedEnergy(FourPowerEntity, RestoreSensor):

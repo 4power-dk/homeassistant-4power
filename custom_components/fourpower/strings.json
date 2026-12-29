@@ -83,6 +83,9 @@
       },
       "filtration": {
         "name": "Filter cycle"
+      },
+      "problem": {
+        "name": "Problem"
       }
     },
     "sensor": {
@@ -130,6 +133,9 @@
       },
       "blower_energy": {
         "name": "Blower energy"
+      },
+      "message": {
+        "name": "Message"
       }
     },
     "button": {

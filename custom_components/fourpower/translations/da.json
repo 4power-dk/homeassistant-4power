@@ -83,6 +83,9 @@
       },
       "filtration": {
         "name": "Filtrering"
+      },
+      "problem": {
+        "name": "Fejl"
       }
     },
     "sensor": {
@@ -130,6 +133,9 @@
       },
       "blower_energy": {
         "name": "Blæser forbrug"
+      },
+      "message": {
+        "name": "Besked"
       }
     },
     "button": {

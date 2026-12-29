@@ -37,7 +37,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: FourPowerConfigEntry) ->
         await config_entry_oauth2_flow.async_get_config_entry_implementation(hass, entry)
     )
     oauth_session = config_entry_oauth2_flow.OAuth2Session(hass, entry, implementation)
-    api = FourPowerApi(aiohttp_client.async_get_clientsession(hass), oauth_session)
+    api = FourPowerApi(
+        aiohttp_client.async_get_clientsession(hass), oauth_session, hass.config.language
+    )
 
     coordinator = FourPowerCoordinator(hass, api)
     await coordinator.async_config_entry_first_refresh()
