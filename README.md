@@ -22,6 +22,7 @@ ID, no secret, no API key.
 | Button | Fill spa — only on a spa that can fill |
 | Sensors | water temperature, controller setpoint (what the Balboa pack is actually set to), pH, sanitizer level (ORP), Wi-Fi signal |
 | Power and energy | what the spa draws now (W) and has used (kWh), ready for the Energy dashboard; on a SpaControl also split into heating, circulation, jets and blower |
+| Messages | on a SpaControl: **Problem** is on while the spa has a fault, **Message** says what it is |
 | Binary sensors | heating, circulation pump, filter cycle, water flow, water level, thermal switch, shutdowns |
 
 Entities follow what your spa actually has, so you will not get a Jet 2 switch
@@ -56,6 +57,12 @@ likely reason; check your subscription or contact 4Power.
 - **Circulation pump.** Some spas have no separate circulation pump and use
   jet pump 1 at low speed instead. The sensor then shows that pump; on spa
   firmware too old to report it, the sensor is unknown or missing.
+- **Messages.** The same faults, in the same words, as in the 4Power app, in Home
+  Assistant's language. `Message` reads `OK` when there is nothing, and its
+  attributes hold what to do and every message at the moment. Some messages only
+  explain why the spa isn't heating; those don't turn `Problem` on. Use `Problem`
+  for an alert, and its `codes` attribute to tell faults apart: the codes are the
+  same in every language.
 - **Rest mode** is the spa's own energy-saving state, exposed as the climate
   preset. `Ready` is normal operation.
 

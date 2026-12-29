@@ -46,9 +46,11 @@ class FourPowerApi:
     no "fetch one device" method, and the coordinator must not add one.
     """
 
-    def __init__(self, session: ClientSession, oauth_session: OAuth2Session) -> None:
+    def __init__(self, session: ClientSession, oauth_session: OAuth2Session, language: str) -> None:
         self._session = session
         self._oauth = oauth_session
+        # The cloud writes the spa's messages in this language.
+        self._language = language
 
     async def _headers(self) -> dict[str, str]:
         # Refreshes the token when it has expired. The 4Power token endpoint
@@ -62,7 +64,9 @@ class FourPowerApi:
     async def async_get_devices(self) -> dict[str, Any]:
         """Every spa this account may see, with current state."""
         try:
-            resp = await self._session.get(API_DEVICES, headers=await self._headers())
+            resp = await self._session.get(
+                API_DEVICES, headers=await self._headers(), params={"lang": self._language}
+            )
             if resp.status == 401:
                 raise FourPowerAuthError("token rejected")
             if resp.status == 429:
