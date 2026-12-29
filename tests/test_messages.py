@@ -30,6 +30,12 @@ async def test_a_fault_comes_and_goes(hass, setup, cloud, freezer):
     assert value(hass, "binary_sensor.spa_problem") == "off"
     assert value(hass, "sensor.spa_message") == "OK"
 
+    # The cloud couldn't read the spa: unknown, not "OK".
+    del cloud[0]["messages"]
+    await poll(hass, freezer, entry)
+    assert value(hass, "binary_sensor.spa_problem") == "unknown"
+    assert value(hass, "sensor.spa_message") == "unknown"
+
 
 async def test_an_explanation_is_no_problem(hass, setup, cloud):
     load, _ = setup

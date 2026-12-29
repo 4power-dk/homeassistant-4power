@@ -125,10 +125,12 @@ class FourPowerProblem(FourPowerEntity, BinarySensorEntity):
         super().__init__(coordinator, device_id, "problem")
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
+        if self._messages is None:
+            return None
         return any(m.get("severity") == "fault" for m in self._messages)
 
     @property
     def extra_state_attributes(self) -> dict[str, list[str]]:
         # The codes stay the same in every language, so automations can use them.
-        return {"codes": [m["code"] for m in self._messages if m.get("severity") == "fault"]}
+        return {"codes": [m["code"] for m in self._messages or [] if m.get("severity") == "fault"]}

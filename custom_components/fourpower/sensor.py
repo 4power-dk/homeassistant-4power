@@ -211,7 +211,9 @@ class FourPowerMessage(FourPowerEntity, SensorEntity):
         super().__init__(coordinator, device_id, "message")
 
     @property
-    def native_value(self) -> str:
+    def native_value(self) -> str | None:
+        if self._messages is None:
+            return None
         if not self._messages:
             return "OK"
         return str(self._messages[0]["title"])[:MAX_LENGTH_STATE_STATE]
@@ -221,7 +223,7 @@ class FourPowerMessage(FourPowerEntity, SensorEntity):
         first = self._messages[0] if self._messages else {}
         return {
             **{key: first.get(key) for key in ("code", "severity", "text", "since")},
-            "messages": self._messages,
+            "messages": self._messages or [],
         }
 
 
